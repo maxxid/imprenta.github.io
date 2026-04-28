@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ImpresoraDigital</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: { sans: ['"DM Sans"', 'sans-serif'] },
+      colors: {
+        ink: { DEFAULT: '#0D1117', 50: '#F5F7FA', 100: '#E8ECF2', 200: '#C9D1DF', 300: '#9BAABB', 400: '#6B7D94', 500: '#4A5C70', 600: '#334455', 700: '#1E2E3D', 800: '#121E2A', 900: '#0D1117' },
+        brand: { DEFAULT: '#0066FF', light: '#3385FF', dark: '#0052CC', muted: '#E8F0FF' },
+        accent: { DEFAULT: '#FF4D00', light: '#FF7A40', muted: '#FFF0EB' },
+        ok: { DEFAULT: '#00B67A', light: '#33C894', muted: '#E6F9F2' },
+        warn: { DEFAULT: '#F59E0B', muted: '#FFFBEB' },
+        danger: { DEFAULT: '#EF4444', muted: '#FEF2F2' },
+      }
+    }
+  }
+}
+</script>
+<style>
+  * { font-family: 'DM Sans', sans-serif; box-sizing: border-box; }
+  body { background: #F5F7FA; margin: 0; -webkit-font-smoothing: antialiased; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #E8ECF2; }
+  ::-webkit-scrollbar-thumb { background: #9BAABB; border-radius: 3px; }
+  .fade-in { animation: fadeIn .25s ease both; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+  .slide-up { animation: slideUp .3s cubic-bezier(.22,1,.36,1) both; }
+  @keyframes slideUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:none; } }
+  .btn-press:active { transform: scale(.97); }
+  input:focus, select:focus, textarea:focus { outline: none; }
+  .badge { display:inline-flex; align-items:center; border-radius:999px; font-weight:600; font-size:.7rem; padding:2px 8px; letter-spacing:.02em; }
+  .tag-anillado { background:#E8F0FF; color:#0052CC; }
+  .tag-abrochado { background:#E6F9F2; color:#00875A; }
+  .tag-pagado { background:#E6F9F2; color:#00875A; }
+  .tag-pendiente { background:#FFFBEB; color:#B45309; }
+  .tag-cancelado { background:#FEF2F2; color:#B91C1C; }
+  .tag-express { background:#FFF0EB; color:#FF4D00; }
+  select.input-field { appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239BAABB' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 12px center; padding-right:32px; }
+  .sidebar-link { display:flex; align-items:center; gap:10px; padding:10px 16px; border-radius:10px; font-size:.875rem; font-weight:500; color:#4A5C70; cursor:pointer; transition:all .15s; white-space:nowrap; }
+  .sidebar-link:hover { background:#E8ECF2; color:#0D1117; }
+  .sidebar-link.active { background:#0066FF; color:white; }
+  .sidebar-link svg { flex-shrink:0; }
+  .card { background:white; border-radius:16px; border:1px solid #E8ECF2; }
+  .input-field { width:100%; border:1.5px solid #C9D1DF; border-radius:10px; padding:11px 14px; font-size:.9rem; color:#0D1117; background:white; transition:border .15s; }
+  .input-field:focus { border-color:#0066FF; }
+  .input-field::placeholder { color:#9BAABB; }
+  .btn-primary { background:#0066FF; color:white; border:none; border-radius:12px; padding:14px 24px; font-size:.95rem; font-weight:700; cursor:pointer; transition:background .15s; display:inline-flex; align-items:center; gap:8px; justify-content:center; }
+  .btn-primary:hover { background:#0052CC; }
+  .btn-primary:disabled { background:#C9D1DF; cursor:not-allowed; }
+  .btn-secondary { background:white; color:#0D1117; border:1.5px solid #C9D1DF; border-radius:12px; padding:12px 20px; font-size:.9rem; font-weight:600; cursor:pointer; transition:all .15s; display:inline-flex; align-items:center; gap:8px; justify-content:center; }
+  .btn-secondary:hover { border-color:#0066FF; color:#0066FF; }
+  .btn-danger { background:#EF4444; color:white; border:none; border-radius:12px; padding:12px 20px; font-size:.9rem; font-weight:600; cursor:pointer; }
+  .turn-card { border:2px solid #E8ECF2; border-radius:14px; padding:16px; cursor:pointer; transition:all .2s; background:white; }
+  .turn-card:hover:not(.disabled) { border-color:#3385FF; background:#E8F0FF; }
+  .turn-card.selected { border-color:#0066FF; background:#E8F0FF; }
+  .turn-card.disabled { opacity:.5; cursor:not-allowed; background:#F5F7FA; }
+  .progress-bar { height:8px; background:#E8ECF2; border-radius:4px; overflow:hidden; }
+  .progress-fill { height:100%; border-radius:4px; transition:width .5s; }
+  .stat-card { background:white; border-radius:16px; border:1px solid #E8ECF2; padding:20px; }
+  .modal-overlay { position:fixed; inset:0; background:rgba(13,17,23,.5); backdrop-filter:blur(4px); z-index:100; display:flex; align-items:center; justify-content:center; padding:16px; }
+  .modal-box { background:white; border-radius:20px; width:100%; max-width:480px; max-height:90vh; overflow-y:auto; box-shadow:0 24px 64px rgba(0,0,0,.18); }
+  .talo-box { background:linear-gradient(135deg,#0D1117 0%,#1E2E3D 100%); border-radius:16px; padding:24px; color:white; }
+  @media print {
+    .no-print { display:none !important; }
+    .rotulo { page-break-inside:avoid; border:2px solid #000 !important; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+
+// ═══════════════════════════════════════════════
+// CONFIG CENTRAL
+// ═══════════════════════════════════════════════
+const CONFIG = {
+  precio_hoja_bn_mas_50: 70,
+  precio_hoja_bn_menos_50: 90,
+  costo_encuadernacion_basica: 500,
+  costo_encuadernacion_premium: 1000,
+  umbral_anillado: 40,
+  deadline_hora: 20,
+  capacidad_diaria_paginas: 5000,
+  reserva_express_pct: 20,
+  recargo_express_pct: 50,
+  redondeo_multiplo: 200,
+  puntos_entrega: {
+    manana: "10:00 a 10:30 hs",
+    tarde: "18:00 a 18:30 hs"
+  }
+};
+
+// ═══════════════════════════════════════════════
+// ESTADOS DE PEDIDO
+// ═══════════════════════════════════════════════
+const ORDER_STATES = [
+  { id:'pendiente_pago', label:'Pendiente de pago', color:'tag-pendiente', icon:'💳' },
+  { id:'pendiente_impresion', label:'Pendiente de impresión', color:'tag-pagado', icon:'⏳' },
+  { id:'imprimiendo', label:'Imprimiendo', color:'tag-anillado', icon:'🖨️' },
+  { id:'para_encuadernar', label:'Para encuadernar', color:'tag-anillado', icon:'🪢' },
+  { id:'impreso', label:'Impreso', color:'tag-pagado', icon:'✅' },
+  { id:'entregado', label:'Entregado', color:'tag-abrochado', icon:'📦' },
+];
+
+// ═══════════════════════════════════════════════
+// CARRERAS Y MATERIAS
+// ═══════════════════════════════════════════════
+const CARRERAS = [
+  { id:'derecho', nombre:'Abogacía', materias:['Derecho Constitucional','Derecho Penal','Derecho Civil','Derecho Procesal','Derecho Comercial'] },
+  { id:'medicina', nombre:'Medicina', materias:['Anatomía','Farmacología','Fisiología','Bioquímica','Histología'] },
+  { id:'ingenieria', nombre:'Ingeniería', materias:['Cálculo','Álgebra','Física','Programación','Estadística'] },
+  { id:'contador', nombre:'Contador Público', materias:['Contabilidad','Economía','Derecho Comercial','Administración','Finanzas'] },
+  { id:'psicologia', nombre:'Psicología', materias:['Psicología General','Neurociencias','Psicopatología','Estadística','Metodología'] },
+];
+
+// ═══════════════════════════════════════════════
+// CATÁLOGO DE LIBROS
+// ═══════════════════════════════════════════════
+const CATALOGO = [
+  { id:1, titulo:"Derecho Constitucional - Tomo I", autor:"Bidart Campos", categoria:"Derecho", carrera:"derecho", materia:"Derecho Constitucional", paginas:480, formatos:['A4','A5'], imagen:"📘" },
+  { id:2, titulo:"Derecho Constitucional - Tomo II", autor:"Bidart Campos", categoria:"Derecho", carrera:"derecho", materia:"Derecho Constitucional", paginas:510, formatos:['A4','A5'], imagen:"📘" },
+  { id:3, titulo:"Derecho Constitucional - Tomo III", autor:"Bidart Campos", categoria:"Derecho", carrera:"derecho", materia:"Derecho Constitucional", paginas:490, formatos:['A4','A5'], imagen:"📘" },
+  { id:4, titulo:"Derecho Constitucional - Completo (3 Tomos)", autor:"Bidart Campos", categoria:"Derecho", carrera:"derecho", materia:"Derecho Constitucional", paginas:1480, formatos:['A4'], imagen:"📗", destacado:true },
+  { id:5, titulo:"Código Civil y Comercial Comentado", autor:"Lorenzetti", categoria:"Derecho", carrera:"derecho", materia:"Derecho Civil", paginas:920, formatos:['A4','A5'], imagen:"📙" },
+  { id:6, titulo:"Derecho Penal - Parte General", autor:"Zaffaroni", categoria:"Derecho", carrera:"derecho", materia:"Derecho Penal", paginas:780, formatos:['A4','A5'], imagen:"📕" },
+  { id:7, titulo:"Anatomía Humana", autor:"Latarjet & Ruiz Liard", categoria:"Medicina", carrera:"medicina", materia:"Anatomía", paginas:1800, formatos:['A4'], imagen:"🩺" },
+  { id:8, titulo:"Farmacología Básica y Clínica", autor:"Katzung", categoria:"Medicina", carrera:"medicina", materia:"Farmacología", paginas:840, formatos:['A4','A5'], imagen:"💊" },
+  { id:9, titulo:"Cálculo Diferencial e Integral", autor:"Stewart", categoria:"Ingeniería", carrera:"ingenieria", materia:"Cálculo", paginas:680, formatos:['A4','A5'], imagen:"📐" },
+  { id:10, titulo:"Álgebra Lineal y sus Aplicaciones", autor:"Grossman", categoria:"Ingeniería", carrera:"ingenieria", materia:"Álgebra", paginas:560, formatos:['A4','A5'], imagen:"🔢" },
+  { id:11, titulo:"Contabilidad Superior", autor:"Fowler Newton", categoria:"Contabilidad", carrera:"contador", materia:"Contabilidad", paginas:620, formatos:['A4','A5'], imagen:"📊" },
+  { id:12, titulo:"Psicología General", autor:"Myers", categoria:"Psicología", carrera:"psicologia", materia:"Psicología General", paginas:720, formatos:['A4','A5'], imagen:"🧠" },
+];
+
+// ═══════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════
+const HOJAS = (paginas) => Math.ceil(paginas / 2);
+
+function calcPrecio(paginas, encuadernacion = 'basica') {
+  const hojas = HOJAS(paginas);
+  const precioHoja = hojas >= 50 ? CONFIG.precio_hoja_bn_mas_50 : CONFIG.precio_hoja_bn_menos_50;
+  let total = hojas * precioHoja;
+  if (hojas >= CONFIG.umbral_anillado) {
+    total += encuadernacion === 'premium' ? CONFIG.costo_encuadernacion_premium : CONFIG.costo_encuadernacion_basica;
+  }
+  return Math.ceil(total / CONFIG.redondeo_multiplo) * CONFIG.redondeo_multiplo;
+}
+
+function calcPrecioExpress(precioBase) {
+  const recargo = Math.ceil((precioBase * CONFIG.recargo_express_pct / 100) / CONFIG.redondeo_multiplo) * CONFIG.redondeo_multiplo;
+  return precioBase + recargo;
+}
+
+function getStateLabel(stateId) {
+  const s = ORDER_STATES.find(s => s.id === stateId);
+  return s ? s.label : stateId;
+}
+
+function getStateColor(stateId) {
+  const s = ORDER_STATES.find(s => s.id === stateId);
+  return s ? s.color : 'tag-pendiente';
+}
+
+function getNextState(stateId) {
+  const idx = ORDER_STATES.findIndex(s => s.id === stateId);
+  return idx < ORDER_STATES.length - 1 ? ORDER_STATES[idx + 1].id : null;
+}
+
+function tipoEncuadernacion(paginas) {
+  return HOJAS(paginas) < CONFIG.umbral_anillado ? 'abrochado' : 'anillado';
+}
+
+function fmt(n) { return `$${Number(n).toLocaleString('es-AR')}`; }
+
+function getNextSlots(capacidadDiaria, pedidos) {
+  const now = new Date();
+  const hour = now.getHours();
+  const slots = [];
+
+  for (let dOffset = 0; dOffset <= 5; dOffset++) {
+    const fecha = new Date(now);
+    fecha.setDate(fecha.getDate() + dOffset);
+    const dow = fecha.getDay();
+    if (dow === 0 || dow === 6) continue; // skip weekend
+
+    const fechaStr = fecha.toISOString().split('T')[0];
+    const paginasDia = pedidos.filter(p => p.fecha === fechaStr && p.estado !== 'pendiente_pago' && p.estado !== 'entregado').reduce((a,p)=>a+(p.paginas||0),0);
+    const capacidadRestante = capacidadDiaria - paginasDia;
+
+    const turnos = ['manana','tarde'];
+    for (const turno of turnos) {
+      // Deadline: para mañana-turno-mañana, pago antes de las 20hs de HOY
+      let disponible = true;
+      let bloqueado_msg = '';
+
+      if (dOffset === 0) {
+        // hoy: solo turno tarde y si aún hay tiempo
+        if (turno === 'manana') continue;
+        if (hour >= 18) { disponible = false; bloqueado_msg = 'Turno pasado'; }
+      } else if (dOffset === 1 && turno === 'manana') {
+        if (hour >= CONFIG.deadline_hora) { disponible = false; bloqueado_msg = `Deadline: pagá antes de las ${CONFIG.deadline_hora}:00hs`; }
+      }
+
+      if (capacidadRestante <= 0) { disponible = false; bloqueado_msg = 'Sin capacidad'; }
+
+      slots.push({ fecha: fechaStr, turno, horario: CONFIG.puntos_entrega[turno], disponible, bloqueado_msg, dOffset });
+    }
+    if (slots.filter(s=>s.fecha===fechaStr).length > 0 && dOffset > 1) break; // show max 3 days
+    if (slots.filter(s=>s.fecha===fechaStr&&s.disponible).length > 0 && slots.length >= 4) break;
+  }
+  return slots.slice(0,6);
+}
+
+function fechaLabel(fechaStr, dOffset) {
+  if (dOffset === 0) return 'Hoy';
+  if (dOffset === 1) return 'Mañana';
+  const d = new Date(fechaStr + 'T12:00:00');
+  return d.toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'short'});
+}
+
+// ═══════════════════════════════════════════════
+// ESTADO GLOBAL (simulado con useState en App)
+// ═══════════════════════════════════════════════
+
+// ═══════════════════════════════════════════════
+// ICONOS SVG
+// ═══════════════════════════════════════════════
+const Icon = {
+  Home: ()=><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>,
+  Cart: ()=><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>,
+  Settings: ()=><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>,
+  Tag: ()=><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>,
+  Inbox: ()=><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>,
+  Search: ()=><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>,
+  X: ()=><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>,
+  Check: ()=><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 16 4 11"/></svg>,
+  Print: ()=><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>,
+  AlertCircle: ()=><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>,
+  Clock: ()=><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>,
+  ChevronRight: ()=><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"/></svg>,
+  Package: ()=><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>,
+  Zap: ()=><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>,
+  Menu: ()=><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>,
+  Book: ()=><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>,
+  Upload: ()=><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>,
+};
+
+// ═══════════════════════════════════════════════
+// PEDIDOS DEMO
+// ═══════════════════════════════════════════════
+const today = new Date().toISOString().split('T')[0];
+const tomorrow = new Date(Date.now()+86400000).toISOString().split('T')[0];
+
+const PEDIDOS_DEMO = [
+  { id:'P001', nombre:'Lucía Fernández', whatsapp:'1165432100', libro:'Derecho Constitucional - Tomo I', paginas:480, hojas:240, precio:17000, sena:8500, pago_total:false, estado:'pendiente_impresion', fecha:today, turno:'tarde', encuadernacion:'anillado', formato:'A4', express:false, ts:new Date().toISOString() },
+  { id:'P002', nombre:'Martín Sosa', whatsapp:'1198765432', libro:'Anatomía Humana', paginas:1800, hojas:900, precio:63400, sena:null, pago_total:true, estado:'imprimiendo', fecha:today, turno:'tarde', encuadernacion:'anillado', formato:'A4', express:false, ts:new Date().toISOString() },
+  { id:'P003', nombre:'Valeria Gómez', whatsapp:'1134567890', libro:'Derecho Constitucional - Completo (3 Tomos)', paginas:1480, hojas:740, precio:52400, sena:26200, pago_total:false, estado:'pendiente_pago', fecha:tomorrow, turno:'manana', encuadernacion:'anillado', formato:'A4', express:false, ts:new Date().toISOString() },
+  { id:'P004', nombre:'Diego Herrera', whatsapp:'1145678901', libro:'Cálculo Diferencial e Integral', paginas:680, hojas:340, precio:24200, sena:null, pago_total:true, estado:'impreso', fecha:tomorrow, turno:'manana', encuadernacion:'anillado', formato:'A4', express:false, ts:new Date().toISOString() },
+  { id:'P005', nombre:'Ana Juárez', whatsapp:'1156789012', libro:'PDF Propio - Apuntes Procesal', paginas:null, hojas:null, precio:null, sena:null, pago_total:true, estado:'pendiente_pago', fecha:null, turno:null, encuadernacion:null, formato:null, express:false, ts:new Date().toISOString(), es_no_catalogado:true, consulta:'Tengo apuntes de Procesal, 120 pags aprox. ¿Me lo pueden imprimir?' },
+  { id:'P006', nombre:'Carlos Ruiz', whatsapp:'1167890123', libro:'Psicología General', paginas:720, hojas:360, precio:37800, sena:null, pago_total:true, estado:'para_encuadernar', fecha:today, turno:'manana', encuadernacion:'anillado', formato:'A4', express:true, ts:new Date().toISOString() },
+];
+
+// ═══════════════════════════════════════════════
+// COMPONENTES UI BASE
+// ═══════════════════════════════════════════════
+function Alert({ type='info', children }) {
+  const styles = {
+    info: 'bg-blue-50 border-blue-200 text-blue-800',
+    warn: 'bg-amber-50 border-amber-200 text-amber-800',
+    danger: 'bg-red-50 border-red-200 text-red-800',
+    ok: 'bg-emerald-50 border-emerald-200 text-emerald-800',
+  };
+  const icons = { info:<Icon.AlertCircle/>, warn:<Icon.Clock/>, danger:<Icon.AlertCircle/>, ok:<Icon.Check/> };
+  return (
+    <div className={`flex items-start gap-2.5 border rounded-xl p-3.5 text-sm font-medium ${styles[type]}`}>
+      <span className="mt-0.5 flex-shrink-0">{icons[type]}</span>
+      <span>{children}</span>
+    </div>
+  );
+}
+
+function Spinner() {
+  return <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"/>;
+}
+
+// ═══════════════════════════════════════════════
+// PANTALLA: HOME / CATÁLOGO
+// ═══════════════════════════════════════════════
+function HomeScreen({ onSelectLibro, carrito }) {
+  const [busqueda, setBusqueda] = React.useState('');
+  const [carreraId, setCarreraId] = React.useState('');
+  const [materiaActiva, setMateriaActiva] = React.useState('');
+  const [carreraOpen, setCarreraOpen] = React.useState(false);
+
+  const carreraSel = CARRERAS.find(c => c.id === carreraId);
+  const materias = carreraSel ? carreraSel.materias : [];
+
+  const filtrados = CATALOGO.filter(l => {
+    const q = busqueda.toLowerCase();
+    const matchQ = !q || l.titulo.toLowerCase().includes(q) || l.autor.toLowerCase().includes(q);
+    const matchC = !carreraId || l.carrera === carreraId;
+    const matchM = !materiaActiva || l.materia === materiaActiva;
+    return matchQ && matchC && matchM;
+  });
+  const now = new Date();
+  const hora = now.getHours();
+  const showDeadlineAlert = hora >= 18 && hora < CONFIG.deadline_hora;
+  const showPassedAlert = hora >= CONFIG.deadline_hora;
+
+  return (
+    <div className="fade-in">
+      {/* Hero */}
+      <div className="bg-ink-900 text-white rounded-2xl p-6 mb-6">
+        <div className="text-xs font-semibold uppercase tracking-widest text-ink-300 mb-1">📚 ImpresoraDigital · Jujuy</div>
+        <h1 className="text-2xl font-black mb-1">Imprimimos tus libros</h1>
+        <p className="text-ink-300 text-sm mb-5">Retirás hoy o mañana. Calidad profesional.</p>
+        {showDeadlineAlert && <Alert type="warn">¡Quedan {CONFIG.deadline_hora - hora} hora(s)! Pagá antes de las {CONFIG.deadline_hora}:00hs para retirar mañana a la mañana.</Alert>}
+        {showPassedAlert && <Alert type="info">Pasó el deadline de las {CONFIG.deadline_hora}:00hs. Tu pedido puede retirarse mañana a la tarde o pasado mañana.</Alert>}
+      </div>
+
+      {/* Buscador */}
+      <div className="relative mb-4">
+        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-400"><Icon.Search/></span>
+        <input className="input-field pl-10" placeholder="Buscar libro, autor..." value={busqueda} onChange={e=>setBusqueda(e.target.value)} />
+        {busqueda && <button onClick={()=>setBusqueda('')} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-700"><Icon.X/></button>}
+      </div>
+
+      {/* Selector de Carrera (Combobox) */}
+      <div className="relative mb-3">
+        <button onClick={()=>setCarreraOpen(!carreraOpen)}
+          className="input-field flex items-center justify-between text-left" style={{cursor:'pointer'}}>
+          <span className={carreraSel ? 'text-ink-900 font-600' : 'text-ink-400'}>
+            {carreraSel ? `🎓 ${carreraSel.nombre}` : '🎓 Filtrar por Carrera...'}
+          </span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        {carreraOpen && (
+          <div className="absolute z-20 left-0 right-0 mt-1 bg-white border border-ink-200 rounded-xl shadow-lg overflow-hidden slide-up">
+            <button onClick={()=>{setCarreraId('');setMateriaActiva('');setCarreraOpen(false);}}
+              className={`w-full text-left px-4 py-3 text-sm hover:bg-ink-50 transition-colors font-600 ${!carreraId?'bg-brand-muted text-brand-dark':'text-ink-600'}`}>
+              Todas las carreras
+            </button>
+            {CARRERAS.map(c=>(
+              <button key={c.id} onClick={()=>{setCarreraId(c.id);setMateriaActiva('');setCarreraOpen(false);}}
+                className={`w-full text-left px-4 py-3 text-sm hover:bg-ink-50 transition-colors border-t border-ink-100 ${carreraId===c.id?'bg-brand-muted text-brand-dark font-700':'text-ink-600'}`}>
+                🎓 {c.nombre}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Materias de la carrera seleccionada */}
+      {carreraSel && (
+        <div className="flex gap-2 overflow-x-auto pb-1 mb-5 scrollbar-hide">
+          <button onClick={()=>setMateriaActiva('')}
+            className={`flex-shrink-0 px-4 py-1.5 rounded-full text-sm font-600 border transition-all ${!materiaActiva?'bg-ink-900 text-white border-ink-900':'bg-white border-ink-200 text-ink-500 hover:border-ink-400'}`}>Todas</button>
+          {materias.map(m=>(
+            <button key={m} onClick={()=>setMateriaActiva(m)}
+              className={`flex-shrink-0 px-4 py-1.5 rounded-full text-sm font-600 border transition-all ${materiaActiva===m?'bg-ink-900 text-white border-ink-900':'bg-white border-ink-200 text-ink-500 hover:border-ink-400'}`}>{m}</button>
+          ))}
+        </div>
+      )}
+
+      {/* Bolsa de No Catalogados */}
+      <div className="card p-4 mb-5 border-dashed border-2 border-ink-200">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-ink-100 flex items-center justify-center text-ink-500"><Icon.Upload/></div>
+          <div>
+            <div className="font-700 text-sm text-ink-800">¿Tu libro no está en el catálogo?</div>
+            <div className="text-xs text-ink-400 mt-0.5">Mandanos tu PDF o consultanos por WhatsApp</div>
+          </div>
+          <button className="ml-auto btn-secondary text-xs px-3 py-2" onClick={()=>alert('Redirigir a WhatsApp o formulario de consulta')}>Consultar</button>
+        </div>
+      </div>
+
+      {/* Grilla */}
+      <div className="text-xs font-700 uppercase tracking-widest text-ink-400 mb-3">
+        {carreraSel ? carreraSel.nombre : 'Todos los libros'}{materiaActiva ? ` · ${materiaActiva}` : ''} · {filtrados.length} resultados
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {filtrados.map(libro=>{
+          const hojas = HOJAS(libro.paginas);
+          const tipo = tipoEncuadernacion(libro.paginas);
+          const precio = calcPrecio(libro.paginas);
+          const enCarrito = carrito.some(c=>c.id===libro.id);
+          return (
+            <button key={libro.id} onClick={()=>onSelectLibro(libro)}
+              className="card p-4 text-left hover:shadow-md hover:border-brand transition-all btn-press relative">
+              {libro.destacado && <span className="absolute top-3 right-3 badge bg-amber-100 text-amber-700">⭐ Destacado</span>}
+              <div className="text-5xl mb-3" style={{lineHeight:'1'}}>{libro.imagen}</div>
+              <div className="font-700 text-sm text-ink-900 leading-tight mb-1">{libro.titulo}</div>
+              <div className="text-xs text-ink-400 mb-1">{libro.autor}</div>
+              {libro.formatos && <div className="text-xs text-ink-300 mb-3">Formatos: {libro.formatos.join(', ')}</div>}
+              <div className="flex items-center gap-2 mb-3 flex-wrap">
+                <span className={`badge ${tipo==='anillado'?'tag-anillado':'tag-abrochado'}`}>{tipo==='anillado'?'🪢 Anillado':'📎 Abrochado'}</span>
+                <span className="badge bg-ink-100 text-ink-500">{libro.paginas} págs · {hojas} hojas</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="font-800 text-lg text-ink-900">{fmt(precio)}</span>
+                {enCarrito
+                  ? <span className="text-xs font-700 text-ok-DEFAULT flex items-center gap-1"><Icon.Check/> En carrito</span>
+                  : <span className="text-xs font-700 text-brand-DEFAULT">Ver detalle →</span>}
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════════════
+// PANTALLA: FICHA DE PRODUCTO
+// ═══════════════════════════════════════════════
+function FichaScreen({ libro, onAgregar, onVolver, enCarrito }) {
+  const [encuadernacion, setEncuadernacion] = React.useState('basica');
+  const [formato, setFormato] = React.useState(libro.formatos ? libro.formatos[0] : 'A4');
+  const [esExpress, setEsExpress] = React.useState(false);
+  const hojas = HOJAS(libro.paginas);
+  const tipo = tipoEncuadernacion(libro.paginas);
+  const precioBase = calcPrecio(libro.paginas, encuadernacion);
+  const precio = esExpress ? calcPrecioExpress(precioBase) : precioBase;
+  const precioPorHoja = hojas>=50 ? CONFIG.precio_hoja_bn_mas_50 : CONFIG.precio_hoja_bn_menos_50;
+
+  return (
+    <div className="fade-in">
+      <button onClick={onVolver} className="flex items-center gap-2 text-sm text-ink-400 hover:text-ink-700 mb-5 font-600">← Volver al catálogo</button>
+      <div className="card p-6 mb-4">
+        <div className="text-6xl mb-4" style={{lineHeight:'1'}}>{libro.imagen}</div>
+        <span className="badge bg-ink-100 text-ink-500 mb-2">{libro.categoria}</span>
+        <h2 className="text-xl font-800 text-ink-900 mb-1 leading-tight">{libro.titulo}</h2>
+        <p className="text-sm text-ink-400 mb-5">{libro.autor}</p>
+
+        {/* Formato selector */}
+        {libro.formatos && libro.formatos.length > 1 && (
+          <div className="mb-4">
+            <div className="text-xs font-700 text-ink-500 uppercase tracking-wide mb-2">Formato</div>
+            <div className="grid grid-cols-2 gap-3">
+              {libro.formatos.map(f=>(
+                <button key={f} onClick={()=>setFormato(f)}
+                  className={`rounded-xl border-2 p-3 text-center transition-all ${formato===f?'border-brand-DEFAULT bg-brand-muted':'border-ink-200 bg-white'}`}>
+                  <div className={`font-700 text-sm ${formato===f?'text-brand-dark':'text-ink-800'}`}>{f}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Encuadernación */}
+        <div className={`rounded-2xl p-4 mb-4 ${tipo==='anillado'?'bg-blue-50 border border-blue-100':'bg-emerald-50 border border-emerald-100'}`}>
+          <div className={`font-700 text-base mb-1 ${tipo==='anillado'?'text-blue-800':'text-emerald-800'}`}>
+            {tipo==='anillado'?'🪢 Va Anillado':'📎 Va Abrochado'}
+          </div>
+          <div className={`text-sm ${tipo==='anillado'?'text-blue-600':'text-emerald-600'}`}>
+            {tipo==='anillado'
+              ? `Con ${hojas} hojas lleva anillado. Elegí el tipo:`
+              : `Con solo ${hojas} hojas va abrochado. ¡Sin costo adicional!`}
+          </div>
+        </div>
+
+        {tipo==='anillado' && (
+          <div className="grid grid-cols-2 gap-3 mb-4">
+            {[['basica','Básica',CONFIG.costo_encuadernacion_basica],['premium','Premium',CONFIG.costo_encuadernacion_premium]].map(([val,label,costo])=>(
+              <button key={val} onClick={()=>setEncuadernacion(val)}
+                className={`rounded-xl border-2 p-3 text-left transition-all ${encuadernacion===val?'border-brand-DEFAULT bg-brand-muted':'border-ink-200 bg-white'}`}>
+                <div className={`font-700 text-sm ${encuadernacion===val?'text-brand-dark':'text-ink-800'}`}>{label}</div>
+                <div className="text-xs text-ink-400 mt-0.5">{fmt(costo)}</div>
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* Express */}
+        <div className={`rounded-2xl p-4 mb-4 border-2 cursor-pointer transition-all ${esExpress?'border-accent-DEFAULT bg-accent-muted':'border-ink-200 bg-white'}`}
+          onClick={()=>setEsExpress(!esExpress)}>
+          <div className="flex items-center justify-between">
+            <div>
+              <div className={`font-700 text-sm ${esExpress?'text-accent-DEFAULT':'text-ink-800'}`}>⚡ Servicio Express</div>
+              <div className="text-xs text-ink-400 mt-0.5">Recargo del {CONFIG.recargo_express_pct}% · Prioridad de impresión</div>
+            </div>
+            <div className={`w-10 h-6 rounded-full flex items-center transition-all ${esExpress?'bg-accent-DEFAULT justify-end':'bg-ink-200 justify-start'}`}>
+              <div className="w-5 h-5 bg-white rounded-full shadow mx-0.5"/>
+            </div>
+          </div>
+        </div>
+
+        {/* Desglose */}
+        <div className="bg-ink-50 rounded-xl p-4 mb-5 space-y-2">
+          <div className="flex justify-between text-sm">
+            <span className="text-ink-500">{hojas} hojas × {fmt(precioPorHoja)}</span>
+            <span className="font-600">{fmt(hojas*precioPorHoja)}</span>
+          </div>
+          {tipo==='anillado' && (
+            <div className="flex justify-between text-sm">
+              <span className="text-ink-500">Encuadernación {encuadernacion}</span>
+              <span className="font-600">{fmt(encuadernacion==='premium'?CONFIG.costo_encuadernacion_premium:CONFIG.costo_encuadernacion_basica)}</span>
+            </div>
+          )}
+          {esExpress && (
+            <div className="flex justify-between text-sm text-accent-DEFAULT">
+              <span>⚡ Recargo express (+{CONFIG.recargo_express_pct}%)</span>
+              <span className="font-600">+{fmt(precio - precioBase)}</span>
+            </div>
+          )}
+          <div className="flex justify-between text-sm border-t border-ink-200 pt-2">
+            <span className="text-ink-400 text-xs">Redondeo a ${CONFIG.redondeo_multiplo}</span>
+          </div>
+          <div className="flex justify-between font-800 text-lg">
+            <span>Total</span>
+            <span className="text-ink-900">{fmt(precio)}</span>
+          </div>
+          <div className="flex justify-between text-xs text-ink-400">
+            <span>Seña 50%</span>
+            <span className="font-600">{fmt(Math.ceil(precio/2/CONFIG.redondeo_multiplo)*CONFIG.redondeo_multiplo)}</span>
+          </div>
+        </div>
+
+        <button onClick={()=>onAgregar({...libro,encuadernacion,precio,hojas,formato,express:esExpress})}
+          className="btn-primary w-full text-base btn-press">
+          {enCarrito ? '✅ Agregar otra copia' : '🛒 Agregar al pedido'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════════════
+// PANTALLA: CHECKOUT
+// ═══════════════════════════════════════════════
+function CheckoutScreen({ carrito, setCarrito, pedidos, setPedidos, onVolver, onSuccess }) {
+  const [step, setStep] = React.useState(1);
+  const [nombre, setNombre] = React.useState('');
+  const [whatsapp, setWhatsapp] = React.useState('');
+  const [slotSel, setSlotSel] = React.useState(null);
+  const [loading, setLoading] = React.useState(false);
+  const [pedidoId, setPedidoId] = React.useState(null);
+  const [capacidad, setCapacidad] = React.useState(CONFIG.capacidad_diaria_paginas);
+  const [pagoTotal, setPagoTotal] = React.useState(true);
+
+  const totalRaw = carrito.reduce((a,c)=>a+c.precio,0);
+  const total = Math.ceil(totalRaw / CONFIG.redondeo_multiplo) * CONFIG.redondeo_multiplo;
+  const sena = Math.ceil(total / 2 / CONFIG.redondeo_multiplo) * CONFIG.redondeo_multiplo;
+  const saldoPendiente = total - sena;
+  const montoAPagar = pagoTotal ? total : sena;
+  const totalHojas = carrito.reduce((a,c)=>a+c.hojas,0);
+  const slots = getNextSlots(capacidad, pedidos);
+  const now = new Date();
+  const hora = now.getHours();
+
+  const handlePagar = async () => {
+    setLoading(true);
+    await new Promise(r=>setTimeout(r,2000));
+    const pid = 'P' + String(Math.floor(Math.random()*10000)).padStart(4,'0');
+    const nuevoPedido = {
+      id: pid, nombre, whatsapp,
+      libro: carrito.map(c=>c.titulo).join(' + '),
+      paginas: carrito.reduce((a,c)=>a+c.paginas,0),
+      hojas: totalHojas, precio: total,
+      sena: pagoTotal ? null : sena,
+      pago_total: pagoTotal,
+      estado: pagoTotal ? 'pendiente_impresion' : 'pendiente_impresion',
+      fecha: slotSel.fecha, turno: slotSel.turno,
+      encuadernacion: carrito[0]?.encuadernacion||'anillado',
+      formato: carrito[0]?.formato||'A4',
+      express: carrito.some(c=>c.express),
+      ts: new Date().toISOString(),
+    };
+    setPedidos(p=>[nuevoPedido,...p]);
+    setPedidoId(pid);
+    setLoading(false);
+    setStep(4);
+  };
+
+  if(step===4) return (
+    <div className="fade-in text-center py-8">
+      <div className="w-20 h-20 rounded-full bg-ok-muted flex items-center justify-center text-4xl mx-auto mb-5">✅</div>
+      <h2 className="text-2xl font-800 text-ink-900 mb-2">¡Pedido confirmado!</h2>
+      <p className="text-ink-400 text-sm mb-1">ID: <span className="font-700 text-ink-700">{pedidoId}</span></p>
+      <p className="text-ink-400 text-sm mb-6">Te avisamos por WhatsApp cuando esté listo para retirar.</p>
+      <div className="card p-5 mb-6 text-left space-y-3">
+        <div className="flex justify-between text-sm"><span className="text-ink-500">Retiro</span><span className="font-700">{slotSel?.fecha} · {CONFIG.puntos_entrega[slotSel?.turno]}</span></div>
+        <div className="flex justify-between text-sm"><span className="text-ink-500">{pagoTotal ? 'Total pagado' : 'Seña pagada (50%)'}</span><span className="font-700">{fmt(montoAPagar)}</span></div>
+        {!pagoTotal && (
+          <div className="flex justify-between text-sm text-accent-DEFAULT"><span>💰 Saldo a pagar en facultad</span><span className="font-700">{fmt(saldoPendiente)}</span></div>
+        )}
+      </div>
+      <button className="btn-primary w-full" onClick={()=>{setCarrito([]);onSuccess();}}>Volver al inicio</button>
+    </div>
+  );
+
+  return (
+    <div className="fade-in">
+      <button onClick={onVolver} className="flex items-center gap-2 text-sm text-ink-400 hover:text-ink-700 mb-5 font-600">← Volver</button>
+
+      {/* Steps */}
+      <div className="flex items-center gap-2 mb-6">
+        {[['Datos','1'],['Turno','2'],['Pago','3']].map(([label,s],i)=>(
+          <React.Fragment key={s}>
+            <div className={`flex items-center gap-1.5 text-xs font-700 ${step>=Number(s)?'text-brand-DEFAULT':'text-ink-300'}`}>
+              <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-800 ${step>=Number(s)?'bg-brand-DEFAULT text-white':'bg-ink-100 text-ink-400'}`}>{step>Number(s)?'✓':s}</div>
+              {label}
+            </div>
+            {i<2 && <div className={`flex-1 h-0.5 ${step>Number(s)?'bg-brand-DEFAULT':'bg-ink-100'}`}/>}
+          </React.Fragment>
+        ))}
+      </div>
+
+      {/* Resumen carrito */}
+      <div className="card p-4 mb-5">
+        <div className="text-xs font-700 text-ink-400 uppercase tracking-wide mb-3">Tu pedido</div>
+        {carrito.map((item,i)=>(
+          <div key={i} className="flex items-start justify-between py-2 border-b border-ink-100 last:border-0">
+            <div>
+              <div className="text-sm font-600 text-ink-800 leading-tight">{item.titulo}</div>
+              <div className="text-xs text-ink-400 mt-0.5">{item.hojas} hojas · {item.encuadernacion} · {item.formato||'A4'}{item.express ? ' · ⚡ Express':''}</div>
+            </div>
+            <span className="font-700 text-sm ml-3 flex-shrink-0">{fmt(item.precio)}</span>
+          </div>
+        ))}
+        <div className="flex justify-between items-center pt-3">
+          <span className="font-700">Total</span>
+          <span className="font-800 text-xl text-ink-900">{fmt(total)}</span>
+        </div>
+      </div>
+
+      {/* STEP 1: Datos */}
+      {step===1 && (
+        <div className="slide-up">
+          <div className="card p-5 mb-5 space-y-4">
+            <div>
+              <label className="text-xs font-700 text-ink-500 uppercase tracking-wide block mb-1.5">Nombre y Apellido *</label>
+              <input className="input-field" placeholder="Ej: Lucía Fernández" value={nombre} onChange={e=>setNombre(e.target.value)} />
+            </div>
+            <div>
+              <label className="text-xs font-700 text-ink-500 uppercase tracking-wide block mb-1.5">WhatsApp *</label>
+              <div className="flex">
+                <span className="border-1.5 border-r-0 border-ink-200 bg-ink-50 rounded-l-xl px-3 flex items-center text-sm text-ink-500 font-600">+54 9</span>
+                <input className="input-field rounded-l-none" placeholder="11 1234-5678" value={whatsapp} onChange={e=>setWhatsapp(e.target.value)} />
+              </div>
+              <p className="text-xs text-ink-400 mt-1">Te avisamos cuando esté listo</p>
+            </div>
+          </div>
+          {hora >= CONFIG.deadline_hora && (
+            <div className="mb-4"><Alert type="warn">Pasó las {CONFIG.deadline_hora}:00hs. No podés retirar mañana a la mañana.</Alert></div>
+          )}
+          <button className="btn-primary w-full text-base btn-press" disabled={nombre.length<2||whatsapp.length<8} onClick={()=>setStep(2)}>
+            Elegir turno de retiro →
+          </button>
+        </div>
+      )}
+
+      {/* STEP 2: Turno */}
+      {step===2 && (
+        <div className="slide-up">
+          <div className="card p-5 mb-5">
+            <div className="text-xs font-700 text-ink-400 uppercase tracking-wide mb-4">¿Cuándo retirás?</div>
+            {hora >= CONFIG.deadline_hora - 1 && hora < CONFIG.deadline_hora && (
+              <div className="mb-4"><Alert type="warn">¡Solo queda {CONFIG.deadline_hora - hora} hora! Confirmá ahora para retirar mañana a la mañana.</Alert></div>
+            )}
+            <div className="space-y-3">
+              {slots.map((slot,i)=>(
+                <button key={i} disabled={!slot.disponible}
+                  onClick={()=>slot.disponible&&setSlotSel(slot)}
+                  className={`turn-card w-full text-left ${slotSel?.fecha===slot.fecha&&slotSel?.turno===slot.turno?'selected':''} ${!slot.disponible?'disabled':''}`}>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="font-700 text-sm text-ink-800">
+                        {fechaLabel(slot.fecha, slot.dOffset)} · {slot.turno==='manana'?'☀️ Mañana':'🌆 Tarde'}
+                      </div>
+                      <div className="text-xs text-ink-500 mt-0.5">{slot.horario}</div>
+                    </div>
+                    {!slot.disponible
+                      ? <span className="badge bg-red-50 text-red-500">{slot.bloqueado_msg}</span>
+                      : slotSel?.fecha===slot.fecha&&slotSel?.turno===slot.turno
+                        ? <span className="text-brand-DEFAULT"><Icon.Check/></span>
+                        : <span className="text-ink-300"><Icon.ChevronRight/></span>}
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+          <button className="btn-primary w-full text-base btn-press" disabled={!slotSel} onClick={()=>setStep(3)}>
+            Ir al pago →
+          </button>
+        </div>
+      )}
+
+      {/* STEP 3: Pago */}
+      {step===3 && (
+        <div className="slide-up">
+          {/* Opción Seña */}
+          <div className="card p-5 mb-5">
+            <div className="text-xs font-700 text-ink-400 uppercase tracking-wide mb-3">¿Cuánto querés pagar ahora?</div>
+            <div className="grid grid-cols-2 gap-3">
+              <button onClick={()=>setPagoTotal(true)}
+                className={`rounded-xl border-2 p-4 text-left transition-all ${pagoTotal?'border-brand-DEFAULT bg-brand-muted':'border-ink-200 bg-white'}`}>
+                <div className={`font-700 text-sm ${pagoTotal?'text-brand-dark':'text-ink-800'}`}>💳 Pago total</div>
+                <div className="font-800 text-lg mt-1">{fmt(total)}</div>
+                <div className="text-xs text-ink-400 mt-0.5">Sin saldo pendiente</div>
+              </button>
+              <button onClick={()=>setPagoTotal(false)}
+                className={`rounded-xl border-2 p-4 text-left transition-all ${!pagoTotal?'border-accent-DEFAULT bg-accent-muted':'border-ink-200 bg-white'}`}>
+                <div className={`font-700 text-sm ${!pagoTotal?'text-accent-DEFAULT':'text-ink-800'}`}>✋ Seña 50%</div>
+                <div className="font-800 text-lg mt-1">{fmt(sena)}</div>
+                <div className="text-xs text-ink-400 mt-0.5">Saldo: {fmt(saldoPendiente)} en facu</div>
+              </button>
+            </div>
+            {!pagoTotal && (
+              <div className="mt-3"><Alert type="info">Pagás {fmt(sena)} ahora. El saldo de {fmt(saldoPendiente)} lo abonás al retirar en la facultad.</Alert></div>
+            )}
+          </div>
+
+          <div className="talo-box mb-5">
+            <div className="flex items-center justify-between mb-4">
+              <span className="font-800 text-lg">Transferencia Bancaria</span>
+              <span className="badge bg-white/20 text-white text-xs px-3 py-1.5">Vía Talo</span>
+            </div>
+            <div className="flex items-start gap-3 mb-4">
+              <div className="w-8 h-8 rounded-full bg-ok-DEFAULT/20 flex items-center justify-center flex-shrink-0 mt-0.5"><Icon.Zap/></div>
+              <div>
+                <div className="font-700 text-sm">No necesitás enviar comprobante</div>
+                <div className="text-xs text-ink-300 mt-0.5">Talo valida tu transferencia al instante. 100% automático.</div>
+              </div>
+            </div>
+            <div className="bg-white/10 rounded-xl p-4 flex justify-between items-center">
+              <span className="text-sm text-ink-300">{pagoTotal ? 'Total a transferir' : 'Seña a transferir'}</span>
+              <span className="font-800 text-2xl">{fmt(montoAPagar)}</span>
+            </div>
+          </div>
+
+          <div className="card p-4 mb-5 space-y-2 text-sm">
+            <div className="flex justify-between"><span className="text-ink-500">Nombre</span><span className="font-600">{nombre}</span></div>
+            <div className="flex justify-between"><span className="text-ink-500">WhatsApp</span><span className="font-600">+54 9 {whatsapp}</span></div>
+            <div className="flex justify-between"><span className="text-ink-500">Retiro</span><span className="font-600 text-right ml-4">{fechaLabel(slotSel?.fecha,slotSel?.dOffset)} · {CONFIG.puntos_entrega[slotSel?.turno]}</span></div>
+          </div>
+
+          <button className="btn-primary w-full text-base btn-press" onClick={handlePagar} disabled={loading}>
+            {loading ? <><Spinner/> Validando con Talo...</> : `⚡ ${pagoTotal?'Pagar':'Señar'} y confirmar pedido`}
+          </button>
+          <p className="text-center text-xs text-ink-400 mt-3">Al pagar aceptás los términos del servicio</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function AdminPanel({ pedidos, setPedidos, config, setConfig }) {
+  const [loggedIn, setLoggedIn] = React.useState(false);
+  const [user, setUser] = React.useState('');
+  const [pass, setPass] = React.useState('');
+  const [loginErr, setLoginErr] = React.useState('');
+  const [tab, setTab] = React.useState('dashboard');
+  // Filters
+  const [fEstado, setFEstado] = React.useState('');
+  const [fFecha, setFFecha] = React.useState('');
+  const [fAlumno, setFAlumno] = React.useState('');
+  const [fLibro, setFLibro] = React.useState('');
+  const [fFormato, setFFormato] = React.useState('');
+  // WA Parser
+  const [waText, setWaText] = React.useState('');
+  const [waParsed, setWaParsed] = React.useState(null);
+
+  const handleLogin = () => {
+    if (user === 'admin' && pass === 'imprenta2024') { setLoggedIn(true); setLoginErr(''); }
+    else setLoginErr('Usuario o contraseña incorrectos');
+  };
+
+  if (!loggedIn) return (
+    <div className="fade-in flex items-center justify-center py-12">
+      <div className="card p-6 w-full max-w-sm">
+        <div className="text-center mb-6">
+          <div className="w-14 h-14 rounded-2xl bg-ink-900 flex items-center justify-center text-2xl mx-auto mb-3">🔒</div>
+          <h2 className="text-xl font-800 text-ink-900">Panel Admin</h2>
+          <p className="text-xs text-ink-400 mt-1">Ingresá tus credenciales</p>
+        </div>
+        <div className="space-y-3">
+          <input className="input-field" placeholder="Usuario" value={user} onChange={e=>setUser(e.target.value)} />
+          <input className="input-field" type="password" placeholder="Contraseña" value={pass} onChange={e=>setPass(e.target.value)} onKeyDown={e=>e.key==='Enter'&&handleLogin()} />
+          {loginErr && <p className="text-xs text-red-500 font-600">{loginErr}</p>}
+          <button className="btn-primary w-full" onClick={handleLogin}>Ingresar</button>
+        </div>
+      </div>
+    </div>
+  );
+
+  const fechas = [...new Set(pedidos.filter(p=>p.fecha).map(p=>p.fecha))].sort();
+  const noCatalogados = pedidos.filter(p=>p.es_no_catalogado);
+  const totalHoy = pedidos.filter(p=>p.fecha===today&&p.estado!=='pendiente_pago'&&p.estado!=='entregado').reduce((a,p)=>a+(p.paginas||0),0);
+  const pctHoy = Math.min(100, Math.round((totalHoy/config.capacidad_diaria_paginas)*100));
+
+  // Filtered pedidos for table
+  const filteredPedidos = pedidos.filter(p => {
+    if (fEstado && p.estado !== fEstado) return false;
+    if (fFecha && p.fecha !== fFecha) return false;
+    if (fAlumno && !p.nombre?.toLowerCase().includes(fAlumno.toLowerCase())) return false;
+    if (fLibro && !p.libro?.toLowerCase().includes(fLibro.toLowerCase())) return false;
+    if (fFormato && p.formato !== fFormato) return false;
+    return true;
+  });
+
+  const exportCSV = () => {
+    const headers = ['ID','Nombre','WhatsApp','Libro','Páginas','Hojas','Precio','Seña','Saldo','Estado','Fecha','Turno','Formato','Express'];
+    const rows = filteredPedidos.map(p => [p.id,p.nombre,p.whatsapp,p.libro,p.paginas,p.hojas,p.precio,p.sena||'',p.sena?(p.precio-p.sena):'0',getStateLabel(p.estado),p.fecha,p.turno,p.formato||'',p.express?'Sí':'No']);
+    const csv = [headers,...rows].map(r=>r.join(',')).join('\n');
+    const blob = new Blob([csv],{type:'text/csv'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href=url; a.download=`pedidos_${today}.csv`; a.click();
+  };
+
+  const parseWA = () => {
+    const lines = waText.split('\n').filter(l=>l.trim());
+    const data = { nombre:'', libros:[], telefono:'', sena:'' };
+    lines.forEach(l => {
+      if (/nombre/i.test(l)) data.nombre = l.split(':').slice(1).join(':').trim();
+      else if (/tel[eé]fono|whatsapp|cel/i.test(l)) data.telefono = l.split(':').slice(1).join(':').trim().replace(/\D/g,'');
+      else if (/se[ñn]a|pago/i.test(l)) data.sena = l.split(':').slice(1).join(':').trim();
+      else if (/libro|material|titulo/i.test(l)) data.libros.push(l.split(':').slice(1).join(':').trim());
+      else if (l.includes('-') || l.includes('•')) data.libros.push(l.replace(/^[\-•\*]\s*/,'').trim());
+    });
+    if (!data.nombre && lines[0]) data.nombre = lines[0].trim();
+    setWaParsed(data);
+  };
+
+  const saveParsed = () => {
+    if (!waParsed) return;
+    const pid = 'P' + String(Math.floor(Math.random()*10000)).padStart(4,'0');
+    const np = { id:pid, nombre:waParsed.nombre, whatsapp:waParsed.telefono, libro:waParsed.libros.join(' + '), paginas:null, hojas:null, precio:null, sena:null, pago_total:true, estado:'pendiente_pago', fecha:null, turno:null, encuadernacion:null, formato:null, express:false, ts:new Date().toISOString(), es_no_catalogado:true, consulta:waText.substring(0,200) };
+    setPedidos(p=>[np,...p]);
+    setWaText(''); setWaParsed(null);
+  };
+
+  const advanceState = (id) => {
+    setPedidos(ps => ps.map(p => {
+      if (p.id !== id) return p;
+      const next = getNextState(p.estado);
+      return next ? {...p, estado: next} : p;
+    }));
+  };
+
+  const genWALink = (p) => {
+    const saldo = p.sena ? (p.precio - p.sena) : 0;
+    let msg = `Hola ${p.nombre}! 📚\n\nTu pedido *${p.id}* está listo:\n📖 ${p.libro}\n📅 Retirá: ${p.fecha} ${p.turno==='manana'?'☀️ Mañana':'🌆 Tarde'} (${CONFIG.puntos_entrega[p.turno]})`;
+    if (saldo > 0) msg += `\n\n💰 *Saldo pendiente: ${fmt(saldo)}* (abonalo al retirar)`;
+    msg += `\n\n📍 Facultad - Jujuy\n¡Te esperamos!`;
+    return `https://wa.me/549${p.whatsapp}?text=${encodeURIComponent(msg)}`;
+  };
+
+  const tabs = [
+    { id:'dashboard', label:'Dashboard', icon:<Icon.Home/> },
+    { id:'pedidos', label:'Pedidos', icon:<Icon.Inbox/> },
+    { id:'rotulos', label:'Rótulos', icon:<Icon.Tag/> },
+    { id:'parser', label:'WhatsApp', icon:<Icon.Upload/> },
+    { id:'capacidad', label:'Config', icon:<Icon.Settings/> },
+    { id:'no-catalogados', label:'Consultas', icon:<Icon.Book/>, badge: noCatalogados.length },
+  ];
+
+  return (
+    <div className="fade-in">
+      <div className="flex items-center justify-between mb-5">
+        <h2 className="text-xl font-800 text-ink-900">Panel de Gestión</h2>
+        <span className="badge bg-ink-900 text-white text-xs px-3 py-1.5">Admin</span>
+      </div>
+
+      {/* Tabs */}
+      <div className="flex gap-1.5 bg-ink-100 p-1.5 rounded-xl mb-6 overflow-x-auto">
+        {tabs.map(t=>(
+          <button key={t.id} onClick={()=>setTab(t.id)}
+            className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-700 transition-all relative ${tab===t.id?'bg-white text-ink-900 shadow-sm':'text-ink-500 hover:text-ink-700'}`}>
+            {t.icon}{t.label}
+            {t.badge>0 && <span className="absolute -top-1 -right-1 w-4 h-4 bg-accent-DEFAULT text-white rounded-full text-xs flex items-center justify-center font-800">{t.badge}</span>}
+          </button>
+        ))}
+      </div>
+
+      {/* DASHBOARD */}
+      {tab==='dashboard' && (
+        <div className="space-y-5 fade-in">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {[
+              ['Total pedidos', pedidos.length, '#'],
+              ['En producción', pedidos.filter(p=>['pendiente_impresion','imprimiendo','para_encuadernar'].includes(p.estado)).length, '🖨️'],
+              ['Pendientes pago', pedidos.filter(p=>p.estado==='pendiente_pago').length, '⏳'],
+              ['Páginas hoy', totalHoy.toLocaleString(), '📄'],
+            ].map(([label,val,icon])=>(
+              <div key={label} className="stat-card">
+                <div className="text-2xl mb-1">{icon}</div>
+                <div className="text-2xl font-800 text-ink-900">{val}</div>
+                <div className="text-xs text-ink-400 mt-0.5">{label}</div>
+              </div>
+            ))}
+          </div>
+
+          <div className="card p-5">
+            <div className="flex items-center justify-between mb-3">
+              <div className="font-700 text-sm text-ink-800">Capacidad de hoy</div>
+              <span className={`badge ${pctHoy>=90?'bg-red-50 text-red-600':pctHoy>=70?'bg-amber-50 text-amber-600':'bg-emerald-50 text-emerald-600'}`}>{pctHoy}%</span>
+            </div>
+            <div className="progress-bar mb-2">
+              <div className={`progress-fill ${pctHoy>=90?'bg-red-400':pctHoy>=70?'bg-amber-400':'bg-ok-DEFAULT'}`} style={{width:`${pctHoy}%`}}/>
+            </div>
+            <div className="text-xs text-ink-400">{totalHoy.toLocaleString()} / {config.capacidad_diaria_paginas.toLocaleString()} páginas</div>
+          </div>
+
+          {fechas.map(fecha=>{
+            const del_dia = pedidos.filter(p=>p.fecha===fecha&&!p.es_no_catalogado);
+            if(!del_dia.length) return null;
+            return (
+              <div key={fecha} className="card overflow-hidden">
+                <div className="px-5 py-3 bg-ink-50 border-b border-ink-100 flex items-center justify-between">
+                  <span className="font-700 text-sm text-ink-800">📅 {fecha===today?'Hoy':fecha===tomorrow?'Mañana':fecha}</span>
+                  <span className="text-xs text-ink-400">{del_dia.length} pedidos</span>
+                </div>
+                {del_dia.map(p=>(
+                  <div key={p.id} className="px-5 py-3 flex items-center gap-3 hover:bg-ink-50 transition-colors border-b border-ink-100 last:border-0">
+                    <div className="w-8 h-8 rounded-lg bg-ink-100 flex items-center justify-center text-xs font-800 text-ink-600">{p.id.slice(-2)}</div>
+                    <div className="flex-1 min-w-0">
+                      <div className="font-700 text-sm text-ink-900 truncate">{p.nombre}</div>
+                      <div className="text-xs text-ink-400 truncate">{p.libro}</div>
+                    </div>
+                    <div className="flex items-center gap-2 flex-shrink-0 flex-wrap justify-end">
+                      {p.sena && <span className="badge bg-amber-50 text-amber-700">💰 Saldo: {fmt(p.precio-p.sena)}</span>}
+                      {p.express && <span className="badge bg-accent-muted text-accent-DEFAULT">⚡</span>}
+                      <span className={`badge ${getStateColor(p.estado)}`}>{getStateLabel(p.estado)}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* PEDIDOS TABLE */}
+      {tab==='pedidos' && (
+        <div className="fade-in space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="font-700 text-sm text-ink-800">{filteredPedidos.length} pedidos</div>
+            <button className="btn-secondary text-xs px-3 py-2" onClick={exportCSV}>📥 Exportar CSV</button>
+          </div>
+          {/* Filters */}
+          <div className="card p-4 space-y-3">
+            <div className="text-xs font-700 text-ink-400 uppercase tracking-wide">Filtros</div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <select className="input-field text-xs" value={fEstado} onChange={e=>setFEstado(e.target.value)}>
+                <option value="">Todos los estados</option>
+                {ORDER_STATES.map(s=><option key={s.id} value={s.id}>{s.icon} {s.label}</option>)}
+              </select>
+              <select className="input-field text-xs" value={fFecha} onChange={e=>setFFecha(e.target.value)}>
+                <option value="">Todas las fechas</option>
+                {fechas.map(f=><option key={f} value={f}>{f===today?'Hoy':f===tomorrow?'Mañana':f}</option>)}
+              </select>
+              <select className="input-field text-xs" value={fFormato} onChange={e=>setFFormato(e.target.value)}>
+                <option value="">Todos formatos</option>
+                <option value="A4">A4</option><option value="A5">A5</option>
+              </select>
+              <input className="input-field text-xs" placeholder="🔍 Alumno..." value={fAlumno} onChange={e=>setFAlumno(e.target.value)} />
+              <input className="input-field text-xs" placeholder="🔍 Libro..." value={fLibro} onChange={e=>setFLibro(e.target.value)} />
+              <button className="btn-secondary text-xs" onClick={()=>{setFEstado('');setFFecha('');setFAlumno('');setFLibro('');setFFormato('');}}>Limpiar</button>
+            </div>
+          </div>
+          {/* Table */}
+          <div className="space-y-2">
+            {filteredPedidos.map(p=>(
+              <div key={p.id} className="card p-4">
+                <div className="flex items-start gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-ink-100 flex items-center justify-center text-xs font-800 text-ink-600 flex-shrink-0">{p.id.slice(-3)}</div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-1 flex-wrap">
+                      <span className="font-700 text-sm text-ink-900">{p.nombre||'Sin nombre'}</span>
+                      {p.express && <span className="badge bg-accent-muted text-accent-DEFAULT">⚡ Express</span>}
+                      <span className={`badge ${getStateColor(p.estado)}`}>{getStateLabel(p.estado)}</span>
+                    </div>
+                    <div className="text-xs text-ink-400 truncate mb-1">{p.libro||'Sin libro'}</div>
+                    <div className="flex gap-3 text-xs text-ink-500 flex-wrap">
+                      {p.hojas && <span>{p.hojas} hj</span>}
+                      {p.formato && <span>{p.formato}</span>}
+                      {p.fecha && <span>📅 {p.fecha===today?'Hoy':p.fecha===tomorrow?'Mañana':p.fecha}</span>}
+                      {p.turno && <span>{p.turno==='manana'?'☀️':'🌆'}</span>}
+                      {p.precio && <span className="font-700">{fmt(p.precio)}</span>}
+                      {p.sena && <span className="text-amber-600">Seña: {fmt(p.sena)} · Saldo: {fmt(p.precio-p.sena)}</span>}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex gap-2 mt-3 flex-wrap">
+                  {getNextState(p.estado) && (
+                    <button className="btn-primary text-xs px-3 py-1.5" onClick={()=>advanceState(p.id)}>
+                      → {getStateLabel(getNextState(p.estado))}
+                    </button>
+                  )}
+                  {p.whatsapp && p.estado==='impreso' && (
+                    <a href={genWALink(p)} target="_blank" rel="noopener" className="btn-secondary text-xs px-3 py-1.5">📱 WhatsApp</a>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* RÓTULOS */}
+      {tab==='rotulos' && (
+        <div className="fade-in">
+          <div className="flex justify-between items-center mb-4">
+            <p className="text-sm text-ink-500">Imprimí y pegá en cada paquete</p>
+            <button className="btn-secondary text-xs px-3 py-2" onClick={()=>window.print()}>
+              <Icon.Print/> Imprimir todo
+            </button>
+          </div>
+          <div className="space-y-3">
+            {pedidos.filter(p=>['pendiente_impresion','imprimiendo','para_encuadernar','impreso'].includes(p.estado)&&!p.es_no_catalogado).map(p=>(
+              <div key={p.id} className="rotulo card p-5 border-2 border-ink-200">
+                <div className="flex items-start justify-between mb-3">
+                  <div>
+                    <div className="text-xs font-700 text-ink-400 uppercase tracking-wide">{p.id}</div>
+                    <div className="font-800 text-xl text-ink-900 mt-0.5">{p.nombre}</div>
+                  </div>
+                  <span className={`badge ${p.encuadernacion==='anillado'?'tag-anillado':'tag-abrochado'} text-sm px-3 py-1.5`}>
+                    {p.encuadernacion==='anillado'?'🪢':'📎'} {p.encuadernacion}
+                  </span>
+                </div>
+                <div className="text-sm text-ink-600 font-600 mb-3 leading-tight">{p.libro}</div>
+                <div className="grid grid-cols-3 gap-3 text-center">
+                  <div className="bg-ink-50 rounded-lg p-2">
+                    <div className="font-800 text-lg text-ink-900">{p.hojas}</div>
+                    <div className="text-xs text-ink-400">hojas</div>
+                  </div>
+                  <div className="bg-ink-50 rounded-lg p-2">
+                    <div className="font-800 text-sm text-ink-900">{p.fecha===today?'HOY':p.fecha===tomorrow?'MÑN':p.fecha}</div>
+                    <div className="text-xs text-ink-400">fecha</div>
+                  </div>
+                  <div className="bg-ink-50 rounded-lg p-2">
+                    <div className="font-800 text-sm text-ink-900">{p.turno==='manana'?'☀️ AM':'🌆 PM'}</div>
+                    <div className="text-xs text-ink-400">turno</div>
+                  </div>
+                </div>
+                <div className="mt-3 flex items-center gap-2 text-xs text-ink-400">
+                  <Icon.Clock/> WhatsApp: +54 9 {p.whatsapp}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* WHATSAPP PARSER */}
+      {tab==='parser' && (
+        <div className="fade-in space-y-5">
+          <div className="card p-5">
+            <div className="font-700 text-sm text-ink-800 mb-1">📋 Parser de WhatsApp</div>
+            <div className="text-xs text-ink-400 mb-4">Pegá el mensaje de App Script o WhatsApp. El sistema extraerá los datos automáticamente.</div>
+            <textarea className="input-field" rows="6" placeholder={"Nombre: Juan Pérez\nTeléfono: 1134567890\nLibro: Derecho Constitucional Tomo I\n- Anatomía Humana\nSeña: $5000"} value={waText} onChange={e=>setWaText(e.target.value)} style={{resize:'vertical',fontFamily:'monospace',fontSize:'0.8rem'}}/>
+            <div className="flex gap-2 mt-3">
+              <button className="btn-primary text-xs px-4 py-2 flex-1" onClick={parseWA} disabled={!waText.trim()}>🔍 Analizar mensaje</button>
+              {waParsed && <button className="btn-secondary text-xs px-4 py-2" onClick={()=>{setWaParsed(null);setWaText('');}}>Limpiar</button>}
+            </div>
+          </div>
+
+          {waParsed && (
+            <div className="card p-5 slide-up">
+              <div className="font-700 text-sm text-ink-800 mb-3">✅ Datos extraídos</div>
+              <div className="space-y-3 mb-4">
+                <div className="flex justify-between text-sm border-b border-ink-100 pb-2">
+                  <span className="text-ink-500">Nombre</span>
+                  <span className="font-600 text-ink-900">{waParsed.nombre || '—'}</span>
+                </div>
+                <div className="flex justify-between text-sm border-b border-ink-100 pb-2">
+                  <span className="text-ink-500">Teléfono</span>
+                  <span className="font-600 text-ink-900">{waParsed.telefono || '—'}</span>
+                </div>
+                <div className="text-sm border-b border-ink-100 pb-2">
+                  <span className="text-ink-500 block mb-1">Libros ({waParsed.libros.length})</span>
+                  {waParsed.libros.length > 0 ? waParsed.libros.map((l,i)=>(
+                    <div key={i} className="font-600 text-ink-900 text-xs bg-ink-50 rounded-lg px-3 py-1.5 mb-1">📖 {l}</div>
+                  )) : <span className="text-ink-400 text-xs">No detectados</span>}
+                </div>
+                {waParsed.sena && (
+                  <div className="flex justify-between text-sm">
+                    <span className="text-ink-500">Seña</span>
+                    <span className="font-600 text-amber-600">{waParsed.sena}</span>
+                  </div>
+                )}
+              </div>
+              <button className="btn-primary w-full text-sm" onClick={saveParsed}>💾 Guardar como pedido pendiente</button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* CAPACIDAD */}
+      {tab==='capacidad' && (
+        <div className="fade-in space-y-5">
+          <div className="card p-5">
+            <div className="font-700 text-sm text-ink-800 mb-1">Capacidad diaria de páginas</div>
+            <div className="text-xs text-ink-400 mb-4">Reducí si una impresora falla o hay mantenimiento</div>
+            <div className="flex items-center gap-4 mb-4">
+              <span className="font-800 text-3xl text-ink-900 w-24">{config.capacidad_diaria_paginas.toLocaleString()}</span>
+              <div className="flex-1">
+                <input type="range" min="1000" max="10000" step="500" value={config.capacidad_diaria_paginas}
+                  onChange={e=>setConfig(c=>({...c,capacidad_diaria_paginas:Number(e.target.value)}))}
+                  className="w-full accent-blue-600"/>
+                <div className="flex justify-between text-xs text-ink-400 mt-1"><span>1.000</span><span>10.000</span></div>
+              </div>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {[['50% (1 imp.)', 2500],['Normal', 5000],['Doble turno', 8000]].map(([label,val])=>(
+                <button key={val} onClick={()=>setConfig(c=>({...c,capacidad_diaria_paginas:val}))}
+                  className={`rounded-xl py-2.5 text-xs font-700 border-2 transition-all ${config.capacidad_diaria_paginas===val?'border-brand-DEFAULT bg-brand-muted text-brand-dark':'border-ink-200 text-ink-500 hover:border-ink-400'}`}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="card p-5">
+            <div className="font-700 text-sm text-ink-800 mb-4">Precios por hoja (B&N)</div>
+            <div className="space-y-4">
+              {[
+                ['Menos de 50 hojas', 'precio_hoja_bn_menos_50'],
+                ['50 hojas o más', 'precio_hoja_bn_mas_50'],
+              ].map(([label,key])=>(
+                <div key={key} className="flex items-center justify-between">
+                  <div>
+                    <div className="text-sm font-600 text-ink-700">{label}</div>
+                    <div className="text-xs text-ink-400">Por hoja (ambas caras)</div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button onClick={()=>setConfig(c=>({...c,[key]:Math.max(10,c[key]-10)}))} className="w-8 h-8 rounded-lg border-2 border-ink-200 font-800 text-ink-600 hover:border-ink-400">−</button>
+                    <span className="font-800 text-ink-900 w-16 text-center">{fmt(config[key])}</span>
+                    <button onClick={()=>setConfig(c=>({...c,[key]:c[key]+10}))} className="w-8 h-8 rounded-lg border-2 border-ink-200 font-800 text-ink-600 hover:border-ink-400">+</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="card p-5">
+            <div className="font-700 text-sm text-ink-800 mb-4">Encuadernación</div>
+            <div className="space-y-4">
+              {[
+                ['Anillado básico', 'costo_encuadernacion_basica'],
+                ['Anillado premium', 'costo_encuadernacion_premium'],
+              ].map(([label,key])=>(
+                <div key={key} className="flex items-center justify-between">
+                  <div className="text-sm font-600 text-ink-700">{label}</div>
+                  <div className="flex items-center gap-2">
+                    <button onClick={()=>setConfig(c=>({...c,[key]:Math.max(0,c[key]-100)}))} className="w-8 h-8 rounded-lg border-2 border-ink-200 font-800 text-ink-600">−</button>
+                    <span className="font-800 text-ink-900 w-20 text-center">{fmt(config[key])}</span>
+                    <button onClick={()=>setConfig(c=>({...c,[key]:c[key]+100}))} className="w-8 h-8 rounded-lg border-2 border-ink-200 font-800 text-ink-600">+</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="mt-4 pt-4 border-t border-ink-100">
+              <div className="flex items-center justify-between text-sm">
+                <div>
+                  <div className="font-600 text-ink-700">Umbral para anillado</div>
+                  <div className="text-xs text-ink-400">Menos de este valor va abrochado (gratis)</div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button onClick={()=>setConfig(c=>({...c,umbral_anillado:Math.max(10,c.umbral_anillado-5)}))} className="w-8 h-8 rounded-lg border-2 border-ink-200 font-800 text-ink-600">−</button>
+                  <span className="font-800 text-ink-900 w-12 text-center">{config.umbral_anillado} hj</span>
+                  <button onClick={()=>setConfig(c=>({...c,umbral_anillado:c.umbral_anillado+5}))} className="w-8 h-8 rounded-lg border-2 border-ink-200 font-800 text-ink-600">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* NO CATALOGADOS */}
+      {tab==='no-catalogados' && (
+        <div className="fade-in">
+          <Alert type="info">Estas son solicitudes de libros que no están en el catálogo o PDFs propios de los clientes.</Alert>
+          <div className="space-y-3 mt-4">
+            {noCatalogados.length===0 && <div className="text-center text-ink-400 text-sm py-8">No hay consultas pendientes</div>}
+            {noCatalogados.map(p=>(
+              <div key={p.id} className="card p-5">
+                <div className="flex items-start justify-between mb-3">
+                  <div>
+                    <div className="text-xs font-700 text-ink-400">{p.id} · {p.nombre}</div>
+                    <div className="text-xs text-ink-400">+54 9 {p.whatsapp}</div>
+                  </div>
+                  <span className="badge tag-pendiente">Pendiente</span>
+                </div>
+                <div className="bg-ink-50 rounded-xl p-3 text-sm text-ink-700 italic mb-3">"{p.consulta}"</div>
+                <div className="flex gap-2">
+                  <button className="btn-primary text-xs px-4 py-2 flex-1">Responder por WA</button>
+                  <button className="btn-secondary text-xs px-4 py-2">Agregar al catálogo</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════════════
+// APP PRINCIPAL
+// ═══════════════════════════════════════════════
+function App() {
+  const [screen, setScreen] = React.useState('home'); // home|ficha|checkout|admin
+  const [libroSel, setLibroSel] = React.useState(null);
+  const [carrito, setCarrito] = React.useState([]);
+  const [pedidos, setPedidos] = React.useState(PEDIDOS_DEMO);
+  const [sidebarOpen, setSidebarOpen] = React.useState(false);
+  const [config, setConfig] = React.useState({
+    precio_hoja_bn_mas_50: CONFIG.precio_hoja_bn_mas_50,
+    precio_hoja_bn_menos_50: CONFIG.precio_hoja_bn_menos_50,
+    costo_encuadernacion_basica: CONFIG.costo_encuadernacion_basica,
+    costo_encuadernacion_premium: CONFIG.costo_encuadernacion_premium,
+    umbral_anillado: CONFIG.umbral_anillado,
+    capacidad_diaria_paginas: CONFIG.capacidad_diaria_paginas,
+  });
+
+  const totalCarrito = carrito.length;
+  const isAdmin = screen === 'admin';
+
+  const navItems = [
+    { id:'home', label:'Catálogo', icon:<Icon.Book/> },
+    { id:'checkout', label:'Mi pedido', icon:<Icon.Cart/>, badge:totalCarrito },
+    { id:'admin', label:'Administración', icon:<Icon.Settings/> },
+  ];
+
+  return (
+    <div className="min-h-screen bg-ink-50 font-sans">
+      {/* TOP NAV */}
+      <nav className="bg-white border-b border-ink-100 sticky top-0 z-50">
+        <div className="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between">
+          <button onClick={()=>setScreen('home')} className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-xl bg-ink-900 flex items-center justify-center text-white text-sm">📚</div>
+            <span className="font-800 text-ink-900 text-base leading-none">Impresora<br/><span className="text-brand-DEFAULT text-xs font-700">Digital</span></span>
+          </button>
+
+          {/* Desktop nav */}
+          <div className="hidden sm:flex items-center gap-1">
+            {navItems.map(item=>(
+              <button key={item.id} onClick={()=>setScreen(item.id)}
+                className={`relative flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-600 transition-all ${screen===item.id||screen==='ficha'&&item.id==='home'?'bg-ink-900 text-white':'text-ink-500 hover:bg-ink-100'}`}>
+                {item.icon}{item.label}
+                {item.badge>0 && <span className="absolute -top-1 -right-1 w-4 h-4 bg-accent-DEFAULT text-white rounded-full text-xs flex items-center justify-center font-800">{item.badge}</span>}
+              </button>
+            ))}
+          </div>
+
+          {/* Mobile: carrito + menu */}
+          <div className="flex sm:hidden items-center gap-2">
+            {totalCarrito>0 && (
+              <button onClick={()=>setScreen('checkout')} className="relative">
+                <Icon.Cart/>
+                <span className="absolute -top-1 -right-1 w-4 h-4 bg-accent-DEFAULT text-white rounded-full text-xs flex items-center justify-center font-800">{totalCarrito}</span>
+              </button>
+            )}
+            <button onClick={()=>setSidebarOpen(true)} className="p-1"><Icon.Menu/></button>
+          </div>
+        </div>
+      </nav>
+
+      {/* Mobile sidebar */}
+      {sidebarOpen && (
+        <div className="fixed inset-0 z-50" onClick={()=>setSidebarOpen(false)}>
+          <div className="absolute inset-0 bg-black/30 backdrop-blur-sm"/>
+          <div className="absolute right-0 top-0 bottom-0 w-64 bg-white shadow-xl p-4" onClick={e=>e.stopPropagation()}>
+            <div className="flex justify-between items-center mb-5">
+              <span className="font-800 text-ink-900">Menú</span>
+              <button onClick={()=>setSidebarOpen(false)}><Icon.X/></button>
+            </div>
+            {navItems.map(item=>(
+              <button key={item.id} onClick={()=>{setScreen(item.id);setSidebarOpen(false);}}
+                className={`sidebar-link w-full ${screen===item.id?'active':''}`}>
+                {item.icon}{item.label}
+                {item.badge>0&&<span className="ml-auto badge bg-accent-DEFAULT text-white">{item.badge}</span>}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* MAIN */}
+      <main className="max-w-2xl mx-auto px-4 py-6 pb-24">
+        {screen==='home' && (
+          <HomeScreen
+            carrito={carrito}
+            onSelectLibro={(libro)=>{setLibroSel(libro);setScreen('ficha');}}
+          />
+        )}
+        {screen==='ficha' && libroSel && (
+          <FichaScreen
+            libro={libroSel}
+            enCarrito={carrito.some(c=>c.id===libroSel.id)}
+            onAgregar={(item)=>{setCarrito(c=>[...c,item]);setScreen('home');}}
+            onVolver={()=>setScreen('home')}
+          />
+        )}
+        {screen==='checkout' && (
+          <CheckoutScreen
+            carrito={carrito}
+            setCarrito={setCarrito}
+            pedidos={pedidos}
+            setPedidos={setPedidos}
+            onVolver={()=>setScreen('home')}
+            onSuccess={()=>setScreen('home')}
+          />
+        )}
+        {screen==='admin' && (
+          <AdminPanel
+            pedidos={pedidos}
+            setPedidos={setPedidos}
+            config={config}
+            setConfig={setConfig}
+          />
+        )}
+      </main>
+
+      {/* Mobile bottom bar */}
+      <div className="sm:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-ink-100 flex z-40">
+        {navItems.map(item=>(
+          <button key={item.id} onClick={()=>setScreen(item.id)}
+            className={`flex-1 flex flex-col items-center gap-1 py-3 text-xs font-700 transition-colors relative ${screen===item.id||screen==='ficha'&&item.id==='home'?'text-brand-DEFAULT':'text-ink-400'}`}>
+            {item.icon}
+            <span>{item.label}</span>
+            {item.badge>0 && <span className="absolute top-2 right-1/4 w-4 h-4 bg-accent-DEFAULT text-white rounded-full text-xs flex items-center justify-center font-800">{item.badge}</span>}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.render(<App />, document.getElementById('root'));
+</script>
+</body>
+</html>
